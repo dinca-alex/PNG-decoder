@@ -57,8 +57,9 @@ class PNGReader
     PNGReader(std::string name);
     PNGReader(const PNGReader& rhs);
     PNGReader& operator=(const PNGReader& rhs);
-    ~PNGReader();
-    //void Draw(Graphics& gfx);
+    PNGReader(PNGReader&& rhs) noexcept;
+    PNGReader& operator=(PNGReader&& rhs) noexcept;
+    ~PNGReader() noexcept;
     const Pixel& GetPixel(int x, int y) const;
     const uint32_t GetWidth()const;
     const uint32_t GetHeight()const;

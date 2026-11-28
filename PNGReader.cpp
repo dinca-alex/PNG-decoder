@@ -914,7 +914,7 @@ PNGReader &PNGReader::operator=(const PNGReader &rhs)
     return *this;
 }
 
-PNGReader::~PNGReader()
+PNGReader::~PNGReader() noexcept
 {
     delete[] Palette.entries;
     Palette.entries = nullptr;
@@ -2374,4 +2374,66 @@ bool PNGReader::Pixel::operator<(const Pixel &rhs) const
 bool PNGReader::Pixel::operator>(const Pixel &rhs) const
 {
     return !(*this < rhs);
+}
+PNGReader::PNGReader(PNGReader &&rhs) noexcept 
+    :
+    width(rhs.width),
+    height(rhs.height),
+    fileName(std::move(rhs.fileName))
+{
+   pixels = std::move(rhs.pixels); 
+   if(rhs.Palette.present)
+   {
+       Palette.present = true;
+       Palette.size = rhs.Palette.size;
+       Palette.entries = rhs.Palette.entries;
+       rhs.Palette.size = 0;
+       rhs.Palette.present = false;
+       rhs.Palette.entries = nullptr;
+   }
+   if(rhs.Transparency.present)
+   {
+       Transparency.present = true;
+       Transparency.size = rhs.Transparency.size;
+       Transparency.entries = rhs.Transparency.entries;
+       rhs.Transparency.present = false;
+       rhs.Transparency.size = 0;
+       rhs.Transparency.entries = nullptr;
+   }
+}
+PNGReader &PNGReader::operator=(PNGReader &&rhs) noexcept 
+{ 
+    width = rhs.width;
+    height = rhs.height;
+    fileName = std::move(rhs.fileName);
+    pixels.clear();
+    pixels.resize(rhs.pixels.size());
+    pixels = std::move(rhs.pixels);
+    delete[] Transparency.entries;
+    Transparency.entries = nullptr;
+    Transparency.size = 0;
+    Transparency.present = false;
+    delete[] Palette.entries;
+    Palette.entries = nullptr;
+    Palette.size = 0;
+    Palette.present = false;
+   if(rhs.Palette.present)
+   {
+       Palette.present = true;
+       Palette.size = rhs.Palette.size;
+       Palette.entries = rhs.Palette.entries;
+       rhs.Palette.size = 0;
+       rhs.Palette.present = false;
+       rhs.Palette.entries = nullptr;
+   }
+   if(rhs.Transparency.present)
+   {
+       Transparency.present = true;
+       Transparency.size = rhs.Transparency.size;
+       Transparency.entries = rhs.Transparency.entries;
+       rhs.Transparency.present = false;
+       rhs.Transparency.size = 0;
+       rhs.Transparency.entries = nullptr;
+   }
+    return *this; 
 }
